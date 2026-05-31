@@ -4,15 +4,19 @@ import { appConfig } from "@/lib/config";
 
 export const DASHBOARD_AUTH_COOKIE = "xhs_radar_access";
 
-export function getAdminAccessKey() {
-  if (!appConfig.adminAccessKey && process.env.NODE_ENV === "production") {
-    throw new Error("Missing ADMIN_ACCESS_KEY environment variable.");
-  }
+export function isAdminAccessConfigured() {
+  return Boolean(appConfig.adminAccessKey);
+}
 
+export function getAdminAccessKey() {
   return appConfig.adminAccessKey || "dev-local-access-key";
 }
 
 export function isDashboardAuthed() {
+  if (!isAdminAccessConfigured() && process.env.NODE_ENV === "production") {
+    return false;
+  }
+
   return cookies().get(DASHBOARD_AUTH_COOKIE)?.value === getAdminAccessKey();
 }
 
